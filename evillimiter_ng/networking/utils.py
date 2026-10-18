@@ -26,7 +26,7 @@ def flush_network_settings(interface):
     """
     Deletes eng table using nftables
     """
-    shell.execute_suppressed([BIN_NFT, "delete", "table", "eng"])
+    shell.execute_suppressed([BIN_NFT, "delete", "table", "inet", "eng"])
 
     # delete root qdisc for given interface
     shell.execute_suppressed([BIN_TC, "qdisc", "del", "dev", interface, "root"])
@@ -49,13 +49,13 @@ def network_settings(interface):
             [BIN_TC, "qdisc", "add", "dev", interface, "root", "handle", "1:0", "htb"]
         )
         == 0
-        and shell.execute_suppressed([BIN_NFT, "add", "table", "ip", "eng"]) == 0
+        and shell.execute_suppressed([BIN_NFT, "add", "table", "inet", "eng"]) == 0
         and shell.execute_suppressed(
             [
                 BIN_NFT,
                 "add",
                 "chain",
-                "ip",
+                "inet",
                 "eng",
                 "FORWARD",
                 "{ type filter hook forward priority filter; policy accept; }",
@@ -67,7 +67,7 @@ def network_settings(interface):
                 BIN_NFT,
                 "add",
                 "chain",
-                "ip",
+                "inet",
                 "eng",
                 "POSTROUTING",
                 "{ type filter hook postrouting priority mangle; policy accept; }",
@@ -79,7 +79,7 @@ def network_settings(interface):
                 BIN_NFT,
                 "add",
                 "chain",
-                "ip",
+                "inet",
                 "eng",
                 "PREROUTING",
                 "{ type filter hook prerouting priority mangle; policy accept; }",

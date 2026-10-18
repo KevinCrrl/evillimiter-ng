@@ -7,6 +7,7 @@ import threading
 from evillimiter_ng.common.globals import BIN_NFT, BIN_TC
 from evillimiter_ng.console import shell
 from evillimiter_ng.console.io import IO
+from evillimiter_ng.networking.host import Host
 
 
 class Limiter:
@@ -20,7 +21,7 @@ class Limiter:
         self._host_dict = {}
         self._host_dict_lock = threading.Lock()
 
-    def limit(self, host, direction, rate):
+    def limit(self, host: Host, direction, rate):
         """
         Limits the uload/dload traffic of a host
         to a specified rate
@@ -59,7 +60,7 @@ class Limiter:
                     "parent",
                     "1:0",
                     "protocol",
-                    "ip",
+                    "all",
                     "prio",
                     str(host_ids.upload_id),
                     "handle",
@@ -75,7 +76,7 @@ class Limiter:
                     BIN_NFT,
                     "add",
                     "rule",
-                    "ip",
+                    "inet",
                     "eng",
                     "POSTROUTING",
                     "ip",
@@ -120,7 +121,7 @@ class Limiter:
                     "parent",
                     "1:0",
                     "protocol",
-                    "ip",
+                    "all",
                     "prio",
                     str(host_ids.download_id),
                     "handle",
@@ -136,7 +137,7 @@ class Limiter:
                     BIN_NFT,
                     "add",
                     "rule",
-                    "ip",
+                    "inet",
                     "eng",
                     "PREROUTING",
                     "ip",
@@ -159,7 +160,7 @@ class Limiter:
                 "direction": direction,
             }
 
-    def block(self, host, direction):
+    def block(self, host: Host, direction):
         host_ids = self._new_host_limit_ids(host, direction)
 
         if (direction & Direction.OUTGOING) == Direction.OUTGOING:
@@ -169,7 +170,7 @@ class Limiter:
                     BIN_NFT,
                     "add",
                     "rule",
-                    "ip",
+                    "inet",
                     "eng",
                     "FORWARD",
                     "ip",
@@ -186,7 +187,7 @@ class Limiter:
                     BIN_NFT,
                     "add",
                     "rule",
-                    "ip",
+                    "inet",
                     "eng",
                     "FORWARD",
                     "ip",
@@ -206,7 +207,7 @@ class Limiter:
                 "direction": direction,
             }
 
-    def unlimit(self, host, direction):
+    def unlimit(self, host: Host, direction):
         if not host.limited and not host.blocked:
             return
 
@@ -238,7 +239,7 @@ class Limiter:
             else:
                 self.limit(new_host, info["direction"], info["rate"])
 
-    def pretty_status(self, host):
+    def pretty_status(self, host: Host):
         """
         Gets the host limitation status in a formatted and colored string
         """
@@ -264,7 +265,7 @@ class Limiter:
 
             return f"{IO.BOLD_LIGHTBLUE}Free{IO.END_BOLD_LIGHTBLUE}"
 
-    def _new_host_limit_ids(self, host, direction):
+    def _new_host_limit_ids(self, host: Host, direction):
         """
         Get limit information for corresponding host
         If not present, create new
@@ -341,12 +342,12 @@ class Limiter:
             ]
         )
 
-    def _delete_nftables_entries(self, host, direction):
+    def _delete_nftables_entries(self, host: Host, direction):
         """
         Deletes nftables rules for a given handle (host)
         """
         nft_json: dict = json.loads(
-            shell.execute_output(["nft", "-j", "-a", "list", "table", "ip", "eng"])
+            shell.execute_output(["nft", "-j", "-a", "list", "table", "inet", "eng"])
         )["nftables"]
 
         def get_handle(subdict, addr, ip, chain) -> str | None:
@@ -382,7 +383,7 @@ class Limiter:
                         BIN_NFT,
                         "delete",
                         "rule",
-                        "ip",
+                        "inet",
                         "eng",
                         "POSTROUTING",
                         "handle",
@@ -394,7 +395,7 @@ class Limiter:
                         BIN_NFT,
                         "delete",
                         "rule",
-                        "ip",
+                        "inet",
                         "eng",
                         "FORWARD",
                         "handle",
@@ -407,7 +408,7 @@ class Limiter:
                         BIN_NFT,
                         "delete",
                         "rule",
-                        "ip",
+                        "inet",
                         "eng",
                         "PREROUTING",
                         "handle",
@@ -419,7 +420,7 @@ class Limiter:
                         BIN_NFT,
                         "delete",
                         "rule",
-                        "ip",
+                        "inet",
                         "eng",
                         "FORWARD",
                         "handle",

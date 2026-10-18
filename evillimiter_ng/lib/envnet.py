@@ -112,7 +112,7 @@ def delete_network_settings(interface) -> bool:
             [BIN_TC, "qdisc", "del", "dev", interface, "root", "handle", "1:0", "htb"]
         )
         == 0
-        and shell.execute_suppressed([BIN_NFT, "delete", "table", "eng"]) == 0
+        and shell.execute_suppressed([BIN_NFT, "delete", "table", "inet", "eng"]) == 0
     )
 
 
