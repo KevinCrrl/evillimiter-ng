@@ -192,7 +192,7 @@ interval 120\nwatch set intensity 1",
     def runcom(self, command: str):
         # split command and parse the split subcommands by spaces
         if command.strip().startswith("#"):
-            return # ignore comments
+            return  # ignore comments
         for subcommand in command.split("&&"):
             try:
                 try:

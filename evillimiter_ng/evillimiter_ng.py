@@ -100,16 +100,16 @@ def main():
             IO.print(MAIN_BANNER)
 
         try:
-            if initialize(args.interface, not shh):
-                menu = MainMenu(
-                    gb.VERSION,
-                    args.interface,
-                    args.gateway_ip,
-                    args.gateway_mac,
-                    args.netmask,
-                    True,
-                    sh_mode=shh,
-                )
+            initialize(args.interface, not shh)
+            menu = MainMenu(
+                gb.VERSION,
+                args.interface,
+                args.gateway_ip,
+                args.gateway_mac,
+                args.netmask,
+                True,
+                sh_mode=shh,
+            )
         except EnvnetError as e:
             IO.error(e)
             sys.exit(1)

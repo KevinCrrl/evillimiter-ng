@@ -48,7 +48,7 @@ def get_default_interface() -> str:
     raise errs.EnvnetError("The default interface could not be resolved.")
 
 
-def initialize(interface: str, show_io: bool = False) -> bool:
+def initialize(interface: str, show_io: bool = False):
     """
     Sets up requirements, e.g. IP-Forwarding, 3rd party applications
     """
@@ -59,11 +59,9 @@ def initialize(interface: str, show_io: bool = False) -> bool:
         if show_io:
             IO.ok("Flushed network settings\n")
         if not netutils.network_settings(interface):
-            if show_io:
-                IO.error("""The qdisc root handle could not be created even
+            raise errs.EnvnetError("""The qdisc root handle could not be created even
 after the flush, your system may need to be restarted if you
 updated a critical low-level component such as the kernel.""")
-            return False
 
     if not netutils.enable_ip_forwarding():
         if show_io:
@@ -78,7 +76,7 @@ def get_default_gateway() -> str:
     """
     Returns the default IPv4 gateway address
     """
-    return conf.route.route("0.0.0.0")[2]  # ty: ignore[unresolved-attribute] ; Scapy: `route` will be filed by route.py
+    return conf.route.route("0.0.0.0")[2]  # ty: ignore[missing-union-attribute] ; Scapy: `route` will be filed by route.py
 
 
 def get_default_netmask(interface: str) -> str:
