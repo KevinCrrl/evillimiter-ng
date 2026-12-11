@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import argparse
+import os
 import sys
 
 from evillimiter_ng.common import globals as gb
@@ -60,6 +61,19 @@ not specified.",
     return parser.parse_args()
 
 
+def load(init_file: str = "/etc/evillimiter_ng") -> list[str] | None:
+    commands: list[str] = []
+    if not os.path.exists(init_file):
+        return
+
+    with open(init_file, "r", encoding="utf-8") as f:
+        for line in f:
+            if line:
+                commands.append(line)
+
+    return commands
+
+
 def main():
     """
     Main entry point of the application
@@ -99,7 +113,7 @@ def main():
         except EnvnetError as e:
             IO.error(e)
             sys.exit(1)
-        menu.start()
+        menu.start(load())
         envnet.stop_eng(args.interface)
     except PermissionError:
         IO.error("Run as root.")

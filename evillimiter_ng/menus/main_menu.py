@@ -189,12 +189,39 @@ interval 120\nwatch set intensity 1",
         if not self.sh_mode:
             self._print_help_reminder()
 
-    def start(self):
+    def runcom(self, command: str):
+        # split command and parse the split subcommands by spaces
+        if command.strip().startswith("#"):
+            return # ignore comments
+        for subcommand in command.split("&&"):
+            try:
+                try:
+                    args = self.parser.parse_args(split(subcommand.strip()))
+                    args.func(args)
+                except ArgumentError:
+                    if self.sh_mode:
+                        try:
+                            run(split(subcommand), check=False, shell=False)
+                        except FileNotFoundError:
+                            pass
+                    else:
+                        IO.error("Invalid command.")
+                        self.parser.print_help()
+                except AttributeError:
+                    pass
+            except SystemExit:
+                pass
+
+    def start(self, init_commands: list[str] | None):
         """
         Starts the menu input loop.
         Commands will be processed and handled.
         """
         self._active = True
+
+        if init_commands:
+            for command in init_commands:
+                self.runcom(command)
 
         while self._active:
             try:
@@ -203,25 +230,7 @@ interval 120\nwatch set intensity 1",
                 self.interrupt()
                 break
 
-            # split command and parse the split subcommands by spaces
-            for subcommand in command.split("&&"):
-                try:
-                    try:
-                        args = self.parser.parse_args(split(subcommand.strip()))
-                        args.func(args)
-                    except ArgumentError:
-                        if self.sh_mode:
-                            try:
-                                run(split(subcommand), check=False, shell=False)
-                            except FileNotFoundError:
-                                pass
-                        else:
-                            IO.error("Invalid command.")
-                            self.parser.print_help()
-                    except AttributeError:
-                        pass
-                except SystemExit:
-                    pass
+            self.runcom(command)
 
     def _scan_handler(self, args):
         """
