@@ -48,52 +48,8 @@ class MainMenu(CoreLimiter):
         clear_p = self.subp.add_parser("clear", help="Clears the terminal window.")
         clear_p.set_defaults(func=self._clear_handler)
 
-        hosts_p = self.subp.add_parser(
-            "hosts",
-            help="Lists all scanned hosts.\ncontains host \
-information, including IDs.",
-        )
-        hosts_p.set_defaults(func=self._hosts_handler)
 
-        scan_parser = self.subp.add_parser(
-            "scan",
-            help="scan (--range [IP range]) (--intensity [(1,2,3)])\n\
-Scans for online hosts on your network.\nrequired to \
-find the hosts you want to limit.\ne.g.: scan\nscan --range \
-192.168.178.1-192.168.178.50\nscan --range 192.168.178.1/24 \
---intensity 3",
-        )
-        scan_parser.add_argument("-r", "--range")
-        scan_parser.add_argument("-i", "--intensity")
-        scan_parser.set_defaults(func=self._scan_handler)
-
-        limit_parser = self.subp.add_parser(
-            "limit",
-            help="Limits bandwith of host(s) \
-(uload/dload).\ne.g.: limit 4 100kbit\nlimit 2,3,4 1gbit \
---download\nlimit all 200kbit --upload",
-        )
-        limit_parser.add_argument("id")
-        limit_parser.add_argument("rate")
-        limit_parser.add_argument("-u", "--upload", action="store_true")
-        limit_parser.add_argument("-d", "--download", action="store_true")
-        limit_parser.set_defaults(func=self._limit_handler)
-
-        block_parser = self.subp.add_parser(
-            "block",
-            help="Blocks internet access of \
-host(s).\ne.g.: block 3,2\nblock all --upload",
-        )
-        block_parser.add_argument("id")
-        block_parser.add_argument("-u", "--upload", action="store_true")
-        block_parser.add_argument("-d", "--download", action="store_true")
-        block_parser.set_defaults(func=self._block_handler)
-
-        free_parser = self.subp.add_parser(
-            "free", help="Unlimits/Unblocks host(s).\ne.g.: free 3,2\nfree all"
-        )
-        free_parser.add_argument("id")
-        free_parser.set_defaults(func=self._free_handler)
+        # Parsers (Alphabetically ordered for better order)
 
         add_parser = self.subp.add_parser(
             "add",
@@ -107,13 +63,28 @@ e.g.: add 192.168.178.24\nadd 192.168.1.50 --mac \
         add_parser.add_argument("-n", "--name")
         add_parser.set_defaults(func=self._add_handler)
 
-        import_parser = self.subp.add_parser(
-            "import-json",
-            help="Import a JSON file containing IP addresses \
-and MAC \addresses encoded in base64.\ne.g.: import-json /root/hosts.json",
+        analyze_parser = self.subp.add_parser(
+            "analyze",
+            help="Analyzes traffic of host(s) \
+without limiting\nto determine who uses how much bandwidth.\
+\ne.g.: analyze 2,3 --duration 120",
         )
-        import_parser.add_argument("json_path")
-        import_parser.set_defaults(func=self._import_handler)
+        analyze_parser.add_argument("id")
+        analyze_parser.add_argument("-d", "--duration")
+        analyze_parser.set_defaults(func=self._analyze_handler)
+
+        block_parser = self.subp.add_parser(
+            "block",
+            help="Blocks internet access of \
+host(s).\ne.g.: block 3,2\nblock all --upload",
+        )
+        block_parser.add_argument("id")
+        block_parser.add_argument("-u", "--upload", action="store_true")
+        block_parser.add_argument("-d", "--download", action="store_true")
+        block_parser.set_defaults(func=self._block_handler)
+
+        exit_p = self.subp.add_parser("exit", help="Quits the application.")
+        exit_p.set_defaults(func=self._exit_handler)
 
         export_parser = self.subp.add_parser(
             "export-json",
@@ -122,6 +93,42 @@ and MAC addresses encoded in base64.\ne.g.: export-json /root/hosts.json",
         )
         export_parser.add_argument("json_path")
         export_parser.set_defaults(func=self._export_handler)
+
+        free_parser = self.subp.add_parser(
+            "free", help="Unlimits/Unblocks host(s).\ne.g.: free 3,2\nfree all"
+        )
+        free_parser.add_argument("id")
+        free_parser.set_defaults(func=self._free_handler)
+
+        help_p = self.subp.add_parser("help", help="Shows this help.")
+        help_p.set_defaults(func=self._help_handler)
+
+        hosts_p = self.subp.add_parser(
+            "hosts",
+            help="Lists all scanned hosts.\ncontains host \
+information, including IDs.",
+        )
+        hosts_p.set_defaults(func=self._hosts_handler)
+
+        import_parser = self.subp.add_parser(
+            "import-json",
+            help="Import a JSON file containing IP addresses \
+and MAC \addresses encoded in base64.\ne.g.: import-json /root/hosts.json",
+        )
+        import_parser.add_argument("json_path")
+        import_parser.set_defaults(func=self._import_handler)
+
+        limit_parser = self.subp.add_parser(
+            "limit",
+            help="Limits bandwith of host(s) \
+(uload/dload).\ne.g.: limit 4 100kbit\nlimit 2,3,4 1gbit \
+--download\nlimit all 200kbit --upload",
+        )
+        limit_parser.add_argument("id")
+        limit_parser.add_argument("rate")
+        limit_parser.add_argument("-u", "--upload", action="store_true")
+        limit_parser.add_argument("-d", "--download", action="store_true")
+        limit_parser.set_defaults(func=self._limit_handler)
 
         monitor_parser = self.subp.add_parser(
             "monitor",
@@ -132,15 +139,21 @@ host(s).\ne.g.: monitor --with-id all --interval 600",
         monitor_parser.add_argument("-i", "--interval")
         monitor_parser.set_defaults(func=self._monitor_handler)
 
-        analyze_parser = self.subp.add_parser(
-            "analyze",
-            help="Analyzes traffic of host(s) \
-without limiting\nto determine who uses how much bandwidth.\
-\ne.g.: analyze 2,3 --duration 120",
+        scan_parser = self.subp.add_parser(
+            "scan",
+            help="scan (--range [IP range]) (--intensity [(1,2,3)])\n\
+Scans for online hosts on your network.\nrequired to \
+find the hosts you want to limit.\ne.g.: scan\nscan --range \
+192.168.178.1-192.168.178.50\nscan --range 192.168.178.1/24 \
+--intensity 3",
         )
-        analyze_parser.add_argument("id")
-        analyze_parser.add_argument("-d", "--duration")
-        analyze_parser.set_defaults(func=self._analyze_handler)
+        scan_parser.add_argument("-r", "--range")
+        scan_parser.add_argument("-i", "--intensity")
+        scan_parser.set_defaults(func=self._scan_handler)
+
+        sleep_parser = self.subp.add_parser("sleep", help="Waits for <n> seconds")
+        sleep_parser.add_argument("seconds")
+        sleep_parser.set_defaults(func=self._sleep_handler)
 
         watch_parser = self.subp.add_parser(
             "watch",
@@ -175,15 +188,6 @@ interval 120\nwatch set intensity 1",
         watch_set_parser.add_argument("attribute")
         watch_set_parser.add_argument("value")
         watch_set_parser.set_defaults(func=self._watch_set_handler)
-
-        sleep_parser = self.subp.add_parser("sleep", help="Waits for <n> seconds")
-        sleep_parser.add_argument("seconds")
-        sleep_parser.set_defaults(func=self._sleep_handler)
-
-        help_p = self.subp.add_parser("help", help="Shows this help.")
-        help_p.set_defaults(func=self._help_handler)
-        exit_p = self.subp.add_parser("exit", help="Quits the application.")
-        exit_p.set_defaults(func=self._exit_handler)
 
         self.version = version  # application version
         if not self.sh_mode:
